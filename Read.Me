@@ -4,7 +4,7 @@ Analyse de l'attrition (churn) d'une base de clients bancaires à l'aide de Powe
 
 > Projet réalisé dans le cadre d'une mission de Business Analyst — données synthétiques mais construites avec des corrélations de churn réalistes.
 
----
+
 
 🎯 Objectif
 
@@ -14,7 +14,7 @@ Répondre à trois questions métier :
 2. Pourquoi partent-ils — quels sont les facteurs de churn ?
 3. Qui cibler en priorité pour une campagne de rétention, et pour quel enjeu financier ?
 
----
+
 
 📊 Résultats clés
 
@@ -24,7 +24,7 @@ Répondre à trois questions métier :
 | Taux de churn global (24 mois) | 28 % |
 | Revenu à risque identifié | ≈ 870 K€ |
 
-**Facteurs de churn les plus discriminants :
+Facteurs de churn les plus discriminants :
 
 | Facteur | Taux de churn |
 |---|---|
@@ -37,7 +37,7 @@ Répondre à trois questions métier :
 
 ➡️ Lecture : le risque se concentre sur les clients récents, peu équipés, inactifs et insatisfaits. La détention multi-produits et l'ancienneté sont les meilleurs facteurs de fidélisation.
 
----
+
 
 🗂️ Structure du rapport (4 pages)
 
@@ -46,7 +46,7 @@ Répondre à trois questions métier :
 3. Geography & Canal — churn par région et par canal, matrice région × segment en carte de chaleur.
 4. At Risk Customer — liste actionnable des clients à risque + revenu à risque associé.
 
----
+
 
 🧱 Modèle de données (schéma en étoile)
 
@@ -62,11 +62,11 @@ Activite_Mensuelle (faits)  *──1  Clients (dim. + cible Churn)
 | `Activite_Mensuelle` | Table de faits (activité & churn par mois) | ~154 000 lignes |
 | `Calendrier` | Table de dates (time intelligence) | — |
 
----
+
 
 🧮 Principales mesures DAX
 
-```DAX
+DAX
 Nb Clients         = DISTINCTCOUNT( Clients[ID_Client] )
 Nb Clients Churnés = CALCULATE( [Nb Clients], Clients[Churn] = 1 )
 Taux de Churn      = DIVIDE( [Nb Clients Churnés], [Nb Clients] )
@@ -76,7 +76,7 @@ Churns du Mois        = SUM( Activite_Mensuelle[Churn_Mois] )
 Base Mensuelle        = DISTINCTCOUNT( Activite_Mensuelle[ID_Client] )
 Taux de Churn Mensuel = DIVIDE( [Churns du Mois], [Base Mensuelle] )
 
--- Enjeu financier
+Enjeu financier
 Revenu à risque = CALCULATE(
     SUM( Clients[Revenu_Annuel] ),
     Clients[Churn] = 0, Clients[Membre_Actif] = 0,
@@ -86,20 +86,20 @@ Revenu à risque = CALCULATE(
 
 Colonnes calculées de regroupement : `Tranche_Anciennete`, `Tranche_Age`, `Tranche_Satisfaction`, `Statut_Activite`.
 
----
 
-## 🛠️ Stack technique
+
+🛠️ Stack technique
 
 - Power BI Desktop — modélisation, visualisation
 - Power Query (M) — import et typage des données
 - DAX — mesures et colonnes calculées
 
----
+
 
 📁 Contenu du dépôt
 
-```
-.
+
+
 ├── README.md
 ├── data/
 │   ├── donnees_churn_banque.xlsx     # Clients, Calendrier, Dictionnaire
@@ -113,7 +113,7 @@ Colonnes calculées de regroupement : `Tranche_Anciennete`, `Tranche_Age`, `Tran
     └── 04_at_risk.png
 ```
 
----
+
 
 🚀 Reproduire le projet
 
@@ -121,12 +121,11 @@ Colonnes calculées de regroupement : `Tranche_Anciennete`, `Tranche_Age`, `Tran
 2. Si besoin, recharger les sources depuis le dossier `data/`.
 3. Vérifier les relations (`Clients` ↔ `Activite_Mensuelle` ↔ `Calendrier`) et que `Calendrier` est marquée comme table de dates.
 
----
 
-## 📌 Notes
+ 📌 Notes
 
 Les données sont fictives et générées pour la démonstration ; elles ne représentent aucun client réel. Les corrélations sont volontairement réalistes afin d'illustrer une démarche d'analyse de churn de bout en bout.
 
----
+
 
 Réalisé par [Benmeraim Hamza] — [www.linkedin.com/in/hamza-benmeraim-84aa76203] · [Bank Customer Churn]*
