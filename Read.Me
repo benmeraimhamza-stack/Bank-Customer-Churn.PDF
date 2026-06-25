@@ -19,7 +19,7 @@ Répondre à trois questions métier :
 📊 Résultats clés
 
 | Indicateur | Valeur |
-|---|---|
+
 | Clients analysés | 8 000 |
 | Taux de churn global (24 mois) | 28 % |
 | Revenu à risque identifié | ≈ 870 K€ |
@@ -27,7 +27,7 @@ Répondre à trois questions métier :
 Facteurs de churn les plus discriminants :
 
 | Facteur | Taux de churn |
-|---|---|
+
 | Ancienneté < 1 an | 56 % |
 | Satisfaction faible (1–4) | 46 % |
 | Client inactif | **39 %** |
@@ -52,12 +52,12 @@ Facteurs de churn les plus discriminants :
 
 ```
 Calendrier (dim. dates)
-      │ 1 → *  (Date → Mois)
+       1 → *  (Date → Mois)
 Activite_Mensuelle (faits)  *──1  Clients (dim. + cible Churn)
 ```
 
-| Table | Rôle | Volume |
-|---|---|---|
+| Table | Rôle | Volume 
+
 | `Clients` | Dimension client + variable cible `Churn` | 8 000 lignes |
 | `Activite_Mensuelle` | Table de faits (activité & churn par mois) | ~154 000 lignes |
 | `Calendrier` | Table de dates (time intelligence) | — |
@@ -71,7 +71,7 @@ Nb Clients         = DISTINCTCOUNT( Clients[ID_Client] )
 Nb Clients Churnés = CALCULATE( [Nb Clients], Clients[Churn] = 1 )
 Taux de Churn      = DIVIDE( [Nb Clients Churnés], [Nb Clients] )
 
--- Suivi mensuel
+Suivi mensuel
 Churns du Mois        = SUM( Activite_Mensuelle[Churn_Mois] )
 Base Mensuelle        = DISTINCTCOUNT( Activite_Mensuelle[ID_Client] )
 Taux de Churn Mensuel = DIVIDE( [Churns du Mois], [Base Mensuelle] )
