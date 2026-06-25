@@ -1,0 +1,132 @@
+🏦 Bank Customer Churn Analysis — Power BI
+
+Analyse de l'attrition (churn) d'une base de clients bancaires à l'aide de Power BI, Power Query et DAX. Le projet identifie les profils à risque, quantifie l'enjeu financier et propose des cibles d'action pour la rétention.
+
+> Projet réalisé dans le cadre d'une mission de Business Analyst — données synthétiques mais construites avec des corrélations de churn réalistes.
+
+---
+
+🎯 Objectif
+
+Répondre à trois questions métier :
+
+1. Combien de clients partent, et cette tendance s'aggrave-t-elle ?
+2. Pourquoi partent-ils — quels sont les facteurs de churn ?
+3. Qui cibler en priorité pour une campagne de rétention, et pour quel enjeu financier ?
+
+---
+
+📊 Résultats clés
+
+| Indicateur | Valeur |
+|---|---|
+| Clients analysés | 8 000 |
+| Taux de churn global (24 mois) | 28 % |
+| Revenu à risque identifié | ≈ 870 K€ |
+
+**Facteurs de churn les plus discriminants :
+
+| Facteur | Taux de churn |
+|---|---|
+| Ancienneté < 1 an | 56 % |
+| Satisfaction faible (1–4) | 46 % |
+| Client inactif | **39 %** |
+| 1 seul produit détenu | 38 % |
+| 4 produits détenus | 17 % |
+| Ancienneté 5 ans + | 19 % |
+
+➡️ Lecture : le risque se concentre sur les clients récents, peu équipés, inactifs et insatisfaits. La détention multi-produits et l'ancienneté sont les meilleurs facteurs de fidélisation.
+
+---
+
+🗂️ Structure du rapport (4 pages)
+
+1. Bank Customer Churn Analysis** — synthèse direction : KPI, tendance mensuelle, churn par segment, motifs de départ.
+2. Churn Drivers — facteurs explicatifs : ancienneté, nombre de produits, satisfaction, activité.
+3. Geography & Canal — churn par région et par canal, matrice région × segment en carte de chaleur.
+4. At Risk Customer — liste actionnable des clients à risque + revenu à risque associé.
+
+---
+
+🧱 Modèle de données (schéma en étoile)
+
+```
+Calendrier (dim. dates)
+      │ 1 → *  (Date → Mois)
+Activite_Mensuelle (faits)  *──1  Clients (dim. + cible Churn)
+```
+
+| Table | Rôle | Volume |
+|---|---|---|
+| `Clients` | Dimension client + variable cible `Churn` | 8 000 lignes |
+| `Activite_Mensuelle` | Table de faits (activité & churn par mois) | ~154 000 lignes |
+| `Calendrier` | Table de dates (time intelligence) | — |
+
+---
+
+🧮 Principales mesures DAX
+
+```DAX
+Nb Clients         = DISTINCTCOUNT( Clients[ID_Client] )
+Nb Clients Churnés = CALCULATE( [Nb Clients], Clients[Churn] = 1 )
+Taux de Churn      = DIVIDE( [Nb Clients Churnés], [Nb Clients] )
+
+-- Suivi mensuel
+Churns du Mois        = SUM( Activite_Mensuelle[Churn_Mois] )
+Base Mensuelle        = DISTINCTCOUNT( Activite_Mensuelle[ID_Client] )
+Taux de Churn Mensuel = DIVIDE( [Churns du Mois], [Base Mensuelle] )
+
+-- Enjeu financier
+Revenu à risque = CALCULATE(
+    SUM( Clients[Revenu_Annuel] ),
+    Clients[Churn] = 0, Clients[Membre_Actif] = 0,
+    Clients[Nb_Produits] = 1, Clients[Score_Satisfaction] <= 4
+)
+```
+
+Colonnes calculées de regroupement : `Tranche_Anciennete`, `Tranche_Age`, `Tranche_Satisfaction`, `Statut_Activite`.
+
+---
+
+## 🛠️ Stack technique
+
+- Power BI Desktop — modélisation, visualisation
+- Power Query (M) — import et typage des données
+- DAX — mesures et colonnes calculées
+
+---
+
+📁 Contenu du dépôt
+
+```
+.
+├── README.md
+├── data/
+│   ├── donnees_churn_banque.xlsx     # Clients, Calendrier, Dictionnaire
+│   └── activite_mensuelle.csv        # Table de faits mensuelle
+├── report/
+│   └── Bank_Customer_Churn.pbix      # Rapport Power BI
+└── screenshots/
+    ├── 01_overview.png
+    ├── 02_churn_drivers.png
+    ├── 03_geography_canal.png
+    └── 04_at_risk.png
+```
+
+---
+
+🚀 Reproduire le projet
+
+1. Ouvrir `report/Bank_Customer_Churn.pbix` dans Power BI Desktop.
+2. Si besoin, recharger les sources depuis le dossier `data/`.
+3. Vérifier les relations (`Clients` ↔ `Activite_Mensuelle` ↔ `Calendrier`) et que `Calendrier` est marquée comme table de dates.
+
+---
+
+## 📌 Notes
+
+Les données sont fictives et générées pour la démonstration ; elles ne représentent aucun client réel. Les corrélations sont volontairement réalistes afin d'illustrer une démarche d'analyse de churn de bout en bout.
+
+---
+
+Réalisé par [Benmeraim Hamza] — [www.linkedin.com/in/hamza-benmeraim-84aa76203] · [Bank Customer Churn]*
